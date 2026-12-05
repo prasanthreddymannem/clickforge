@@ -1,0 +1,12 @@
+[
+ "tests/test_forge_exclusive.py::test_single_option_ok",
+ "tests/test_forge_exclusive.py::test_no_options_ok",
+ "tests/test_forge_exclusive.py::test_conflict_fails[args0-Option '--json' cannot be used together with '--xml'.]",
+ "tests/test_forge_exclusive.py::test_conflict_fails[args1-Option '--json' cannot be used together with '--xml'.]",
+ "tests/test_forge_exclusive.py::test_conflict_fails[args2-Option '--json' cannot be used together with '--csv'.]",
+ "tests/test_forge_exclusive.py::test_declared_on_one_side_only_is_symmetric",
+ "tests/test_forge_exclusive.py::test_unrelated_pair_allowed",
+ "tests/test_forge_exclusive.py::test_defaults_do_not_conflict",
+ "tests/test_forge_exclusive.py::test_environment_counts_as_explicit",
+ "tests/test_forge_exclusive.py::test_unknown_name_raises_type_error"
+]

@@ -1,0 +1,86 @@
+{
+ "click-bytesize-param-type": {
+  "nop": {
+   "expected": 0.0,
+   "reward": 0.0,
+   "ok": true,
+   "exit": 0
+  },
+  "oracle": {
+   "expected": 1.0,
+   "reward": 1.0,
+   "ok": true,
+   "exit": 0
+  }
+ },
+ "click-duration-param-type": {
+  "nop": {
+   "expected": 0.0,
+   "reward": 0.0,
+   "ok": true,
+   "exit": 0
+  },
+  "oracle": {
+   "expected": 1.0,
+   "reward": 1.0,
+   "ok": true,
+   "exit": 0
+  }
+ },
+ "click-group-command-aliases": {
+  "nop": {
+   "expected": 0.0,
+   "reward": 0.0,
+   "ok": true,
+   "exit": 0
+  },
+  "oracle": {
+   "expected": 1.0,
+   "reward": 1.0,
+   "ok": true,
+   "exit": 0
+  }
+ },
+ "click-help-examples-section": {
+  "nop": {
+   "expected": 0.0,
+   "reward": 0.0,
+   "ok": true,
+   "exit": 0
+  },
+  "oracle": {
+   "expected": 1.0,
+   "reward": 1.0,
+   "ok": true,
+   "exit": 0
+  }
+ },
+ "click-option-exclusive-with": {
+  "nop": {
+   "expected": 0.0,
+   "reward": 0.0,
+   "ok": true,
+   "exit": 0
+  },
+  "oracle": {
+   "expected": 1.0,
+   "reward": 1.0,
+   "ok": true,
+   "exit": 0
+  }
+ },
+ "click-path-allowed-extensions": {
+  "nop": {
+   "expected": 0.0,
+   "reward": 0.0,
+   "ok": true,
+   "exit": 0
+  },
+  "oracle": {
+   "expected": 1.0,
+   "reward": 1.0,
+   "ok": true,
+   "exit": 0
+  }
+ }
+}

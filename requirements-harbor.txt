@@ -1,0 +1,3 @@
+# Harbor CLI for the Docker validation step (python -m forge harbor)
+# Linux/macOS/WSL recommended; on Windows ARM some deps need a Rust compiler.
+harbor==0.25.*

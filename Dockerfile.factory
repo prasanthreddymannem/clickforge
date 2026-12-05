@@ -1,0 +1,18 @@
+# Container for running the factory itself (generate / selftest / unit tests).
+# Harbor validation (`python -m forge harbor`) needs Docker and runs on the host.
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /work
+COPY requirements.txt .
+RUN pip install --no-cache-dir pytest==8.4.1
+COPY forge ./forge
+COPY tests ./tests
+COPY examples ./examples
+RUN git clone https://github.com/pallets/click.git upstream-click \
+ && git -C upstream-click checkout 8.5.1 \
+ && pip install --no-cache-dir -e upstream-click
+# default: regenerate all tasks and rehearse them
+CMD python -m pytest -q tests \
+ && python -m forge generate --repo upstream-click --ref 8.5.1 --out out \
+ && python -m forge selftest --repo upstream-click --out out

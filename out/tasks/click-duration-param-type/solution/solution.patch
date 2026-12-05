@@ -1,0 +1,103 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..f600ced 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -907,6 +907,86 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         return "UUID"
+ 
+ 
++class Duration(ParamType["datetime.timedelta"]):
++    """Parse a human-friendly time span into a :class:`datetime.timedelta`.
++
++    Accepted forms: one or more ``<number><unit>`` components with units
++    ``d``, ``h``, ``m``, ``s`` and ``ms`` (e.g. ``1h30m``, ``2d``, ``1.5h``,
++    ``250ms``), or a bare number meaning seconds. Each unit may appear at
++    most once and units must be written from largest to smallest.
++
++    :param min: Smallest accepted duration (inclusive).
++    :param max: Largest accepted duration (inclusive).
++    """
++
++    name = "duration"
++    _UNITS = (("d", 86400.0), ("h", 3600.0), ("m", 60.0), ("s", 1.0), ("ms", 0.001))
++
++    def __init__(self, min=None, max=None):
++        import datetime as _dt
++
++        for bound in (min, max):
++            if bound is not None and not isinstance(bound, _dt.timedelta):
++                raise TypeError("'min' and 'max' must be datetime.timedelta or None.")
++        self.min = min
++        self.max = max
++
++    def convert(self, value, param, ctx):
++        import datetime as _dt
++        import re as _re
++
++        if isinstance(value, _dt.timedelta):
++            td = value
++        else:
++            text = str(value).strip().lower().replace(" ", "")
++            seconds = None
++            if _re.fullmatch(r"\d+(\.\d+)?", text):
++                seconds = float(text)
++            elif text:
++                pos = 0
++                last = -1
++                total = 0.0
++                for m in _re.finditer(r"(\d+(?:\.\d+)?)(ms|d|h|m|s)", text):
++                    if m.start() != pos:
++                        break
++                    order = [u for u, _ in self._UNITS].index(m.group(2))
++                    if order <= last:
++                        break
++                    last = order
++                    total += float(m.group(1)) * self._UNITS[order][1]
++                    pos = m.end()
++                if pos == len(text):
++                    seconds = total
++            if seconds is None:
++                self.fail(
++                    _("{value!r} is not a valid duration.").format(value=value),
++                    param,
++                    ctx,
++                )
++            td = _dt.timedelta(seconds=seconds)
++
++        if self.min is not None and td < self.min:
++            self.fail(
++                _("{value} is shorter than the minimum of {min}.").format(
++                    value=td, min=self.min
++                ),
++                param,
++                ctx,
++            )
++        if self.max is not None and td > self.max:
++            self.fail(
++                _("{value} is longer than the maximum of {max}.").format(
++                    value=td, max=self.max
++                ),
++                param,
++                ctx,
++            )
++        return td
++
++    def __repr__(self):
++        return "Duration"
++
++
+ class FileInfoDict(ParamTypeInfoDict):
+     mode: str
+     encoding: str | None

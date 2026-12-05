@@ -1,0 +1,9 @@
+.venv/
+.clickenv/
+upstream-click/
+__pycache__/
+*.pyc
+harbor-jobs/
+jobs/
+*.local
+.env

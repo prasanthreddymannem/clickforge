@@ -1,0 +1,54 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..7197f2c 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1047,7 +1047,20 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        examples: cabc.Sequence[str | tuple[str, str]] | None = None,
+     ) -> None:
++        normalized_examples: list[tuple[str, str | None]] = []
++        for example in examples or ():
++            if isinstance(example, str):
++                normalized_examples.append((example, None))
++            elif isinstance(example, tuple) and len(example) == 2:
++                normalized_examples.append((example[0], example[1]))
++            else:
++                raise TypeError(
++                    "Each example must be a string or a (command, description) tuple."
++                )
++        #: Usage examples shown in an "Examples" help section.
++        self.examples: list[tuple[str, str | None]] = normalized_examples
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+         #: with this information.  You should instead use the
+@@ -1273,6 +1286,7 @@ class Command:
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_examples(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -1318,6 +1332,20 @@ class Command:
+             with formatter.section(_("Positional arguments")):
+                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])
+ 
++    def format_examples(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes the usage examples into the formatter if there are any."""
++        if not self.examples:
++            return
++
++        prog = ctx.command_path
++        with formatter.section(_("Examples")):
++            for i, (command, description) in enumerate(self.examples):
++                if i:
++                    formatter.write("\n")
++                if description:
++                    formatter.write_text(description)
++                formatter.write_text(f"$ {prog} {command}".rstrip())
++
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the epilog into the formatter if it exists."""
+         if self.epilog:

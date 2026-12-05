@@ -1,0 +1,47 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..17e184d 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1115,7 +1115,20 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         allow_dash: bool = False,
+         path_type: type[_PathT_co] | None = None,
+         executable: bool = False,
++        extensions: cabc.Sequence[str] | None = None,
+     ) -> None:
++        if extensions is not None:
++            if isinstance(extensions, str):
++                extensions = (extensions,)
++            normalized = []
++            for ext in extensions:
++                if not ext:
++                    raise ValueError("Extensions must be non-empty strings.")
++                ext = ext.lower()
++                normalized.append(ext if ext.startswith(".") else f".{ext}")
++            extensions = tuple(normalized)
++        #: Allowed file name suffixes (lower-case, with leading dot) or ``None``.
++        self.extensions: tuple[str, ...] | None = extensions
+         self.exists = exists
+         self.file_okay = file_okay
+         self.dir_okay = dir_okay
+@@ -1170,6 +1183,21 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         is_dash = self.file_okay and self.allow_dash and rv == dash
+ 
+         if not is_dash:
++            if self.extensions is not None:
++                fname = os.fsdecode(os.path.basename(os.fspath(value))).lower()
++                is_dir_value = os.path.isdir(rv)
++                if not is_dir_value and not any(
++                    fname.endswith(ext) and len(fname) > len(ext) for ext in self.extensions
++                ):
++                    self.fail(
++                        _("{name} {filename!r} must have one of the extensions: {exts}.").format(
++                            name=self.name.title(),
++                            filename=format_filename(value),
++                            exts=", ".join(self.extensions),
++                        ),
++                        param,
++                        ctx,
++                    )
+             if self.resolve_path:
+                 rv = os.path.realpath(rv)
+ 

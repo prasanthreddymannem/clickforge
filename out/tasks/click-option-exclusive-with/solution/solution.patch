@@ -1,0 +1,66 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..6ed067c 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1384,6 +1384,8 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        self._check_exclusive_options(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -1397,6 +1399,38 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _check_exclusive_options(self, ctx: Context) -> None:
++        """Fail if two mutually exclusive options were both given explicitly."""
++        if ctx.resilient_parsing:
++            return
++        params = {p.name: p for p in self.get_params(ctx) if p.name}
++        explicit = (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT, ParameterSource.PROMPT)
++        reported: set[frozenset[str]] = set()
++        for param in self.get_params(ctx):
++            for other_name in getattr(param, "exclusive_with", ()):
++                if other_name not in params:
++                    raise TypeError(
++                        f"{param.name!r} is exclusive with unknown parameter {other_name!r}."
++                    )
++                pair = frozenset((param.name, other_name))
++                if pair in reported:
++                    continue
++                if (
++                    ctx.get_parameter_source(param.name) in explicit  # type: ignore[arg-type]
++                    and ctx.get_parameter_source(other_name) in explicit
++                ):
++                    reported.add(pair)
++                    first = params[other_name]
++                    a, b = sorted(
++                        (param, first),
++                        key=lambda p: self.get_params(ctx).index(p),
++                    )
++                    ctx.fail(
++                        _("Option {a!r} cannot be used together with {b!r}.").format(
++                            a=a.opts[0], b=b.opts[0]
++                        )
++                    )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2999,8 +3033,13 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        exclusive_with: cabc.Sequence[str] = (),
+         **attrs: t.Any,
+     ) -> None:
++        if isinstance(exclusive_with, str):
++            exclusive_with = (exclusive_with,)
++        #: Names of other parameters that may not be given together with this one.
++        self.exclusive_with: tuple[str, ...] = tuple(exclusive_with)
+         super().__init__(
+             param_decls,
+             type=type,

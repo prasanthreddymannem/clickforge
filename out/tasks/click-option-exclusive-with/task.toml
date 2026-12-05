@@ -1,0 +1,31 @@
+schema_version = "1.4"
+
+[task]
+name = "clickforge/click-option-exclusive-with"
+description = "Mutually exclusive options via exclusive_with"
+keywords = ["click", "python", "feature-development", "param-interaction"]
+
+[metadata]
+repo = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_tag = "8.5.1"
+license = "BSD-3-Clause"
+family = "exclusive"
+category = "param-interaction"
+difficulty = "hard"
+test_module = "test_forge_exclusive.py"
+generator = "clickforge"
+mutants_killed = 5
+mutants_total = 5
+
+[verifier]
+timeout_sec = 900.0
+# Shared on purpose: the verifier must grade the agent's edited /app. Hidden
+# feature tests and the reward script live in /tests, which the agent never sees.
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0

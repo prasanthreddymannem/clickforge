@@ -1,0 +1,31 @@
+schema_version = "1.4"
+
+[task]
+name = "clickforge/click-duration-param-type"
+description = "Add a click.Duration parameter type"
+keywords = ["click", "python", "feature-development", "new-param-type"]
+
+[metadata]
+repo = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_tag = "8.5.1"
+license = "BSD-3-Clause"
+family = "duration"
+category = "new-param-type"
+difficulty = "medium"
+test_module = "test_forge_duration.py"
+generator = "clickforge"
+mutants_killed = 12
+mutants_total = 12
+
+[verifier]
+timeout_sec = 900.0
+# Shared on purpose: the verifier must grade the agent's edited /app. Hidden
+# feature tests and the reward script live in /tests, which the agent never sees.
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0

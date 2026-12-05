@@ -1,0 +1,19 @@
+[
+ "tests/test_forge_path_ext.py::test_allowed_extensions[data.csv]",
+ "tests/test_forge_path_ext.py::test_allowed_extensions[DATA.CSV]",
+ "tests/test_forge_path_ext.py::test_allowed_extensions[report.json]",
+ "tests/test_forge_path_ext.py::test_allowed_extensions[a.b.csv]",
+ "tests/test_forge_path_ext.py::test_allowed_extensions[dir/x.Json]",
+ "tests/test_forge_path_ext.py::test_rejected_extensions[data.txt]",
+ "tests/test_forge_path_ext.py::test_rejected_extensions[csv]",
+ "tests/test_forge_path_ext.py::test_rejected_extensions[datacsv]",
+ "tests/test_forge_path_ext.py::test_rejected_extensions[data.csv.bak]",
+ "tests/test_forge_path_ext.py::test_rejected_extensions[.csv]",
+ "tests/test_forge_path_ext.py::test_message_format",
+ "tests/test_forge_path_ext.py::test_checked_before_existence",
+ "tests/test_forge_path_ext.py::test_existing_file_ok",
+ "tests/test_forge_path_ext.py::test_directories_are_not_checked",
+ "tests/test_forge_path_ext.py::test_dash_allowed",
+ "tests/test_forge_path_ext.py::test_attribute_normalized",
+ "tests/test_forge_path_ext.py::test_no_extensions_means_no_check"
+]

@@ -1,0 +1,118 @@
+[
+ {
+  "proposal": "00-0",
+  "task_id": "click-timespan-type",
+  "accepted": false,
+  "reason": "Diversity guard: too similar to 'click-duration-param-type' (instruction similarity 1.00 > 0.45). Propose a different kind of feature."
+ },
+ {
+  "task_id": "click-percent-param-type",
+  "family": "llm:click-percent-param-type",
+  "category": "new-param-type",
+  "difficulty": "easy",
+  "gates": {
+   "anchors": {
+    "ok": false,
+    "error": "anchor occurs 0x in src/click/types.py (must be exactly 1): 'class FileInfo(ParamTypeInfoDict):'"
+   }
+  },
+  "accepted": false,
+  "seconds": 0.1,
+  "proposal": "00-1"
+ },
+ {
+  "task_id": "click-percent-param-type",
+  "family": "llm:click-percent-param-type",
+  "category": "new-param-type",
+  "difficulty": "easy",
+  "gates": {
+   "anchors": {
+    "ok": true,
+    "edits": 2
+   },
+   "novelty": {
+    "ok": true,
+    "checked_refs": [
+     "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+     "origin/HEAD"
+    ],
+    "terms": [
+     "class Percent",
+     "not a valid percentage"
+    ],
+    "hits": {}
+   },
+   "leak": {
+    "ok": true,
+    "leaked_lines": [],
+    "solution_lines_checked": 9
+   },
+   "oracle": {
+    "ok": true,
+    "reward": 1.0,
+    "not_passing": []
+   },
+   "flaky": {
+    "ok": true,
+    "runs": 3
+   },
+   "mutation": {
+    "ok": true,
+    "killed": 6,
+    "total": 6,
+    "score": 1.0,
+    "results": [
+     {
+      "why": "forgets to divide by 100",
+      "status": "killed",
+      "origin": "manual"
+     },
+     {
+      "why": "100% rejected",
+      "status": "killed",
+      "origin": "manual"
+     },
+     {
+      "why": "auto: drop 'not' in `if not 0.0 <= frac <= 1.0:`",
+      "status": "killed",
+      "origin": "auto"
+     },
+     {
+      "why": "auto: and -> or in `if isinstance(value, float) and not isinstance(value, bool):`",
+      "status": "killed",
+      "origin": "auto"
+     },
+     {
+      "why": "auto: <= -> < in `if not 0.0 <= frac <= 1.0:`",
+      "status": "killed",
+      "origin": "auto"
+     },
+     {
+      "why": "auto: return None in `return frac`",
+      "status": "killed",
+      "origin": "auto"
+     }
+    ]
+   },
+   "nop": {
+    "ok": true,
+    "reward": 0.0,
+    "feature_tests_passing_on_base": [],
+    "regressions_on_base": []
+   }
+  },
+  "accepted": true,
+  "patch_stats": {
+   "added": 26,
+   "removed": 0,
+   "files": 2
+  },
+  "counts": {
+   "fail_to_pass": 14,
+   "pass_to_pass": 2432
+  },
+  "package": "tasks/click-percent-param-type",
+  "seconds": 12.4,
+  "proposal": "00-2"
+ }
+]

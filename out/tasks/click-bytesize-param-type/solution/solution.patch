@@ -1,0 +1,86 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..2399bb3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -54,6 +54,7 @@ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
++from .types import ByteSize as ByteSize
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
+ from .types import File as File
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..616f2a7 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -907,6 +907,69 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         return "UUID"
+ 
+ 
++class ByteSize(ParamType[int]):
++    """Parse a data size such as ``512``, ``10MB`` or ``1.5GiB`` into bytes.
++
++    Decimal units (``kB``, ``MB``, ``GB``, ``TB``) are powers of 1000 and
++    binary units (``KiB``, ``MiB``, ``GiB``, ``TiB``) are powers of 1024.
++    With ``binary=True`` the decimal spellings are interpreted as powers of
++    1024 as well (the convention used by many operating systems).
++    """
++
++    name = "bytesize"
++    _DECIMAL = {"": 1, "b": 1, "kb": 10**3, "mb": 10**6, "gb": 10**9, "tb": 10**12}
++    _BINARY = {"kib": 2**10, "mib": 2**20, "gib": 2**30, "tib": 2**40}
++
++    def __init__(self, binary=False, max=None):
++        self.binary = binary
++        self.max = max
++
++    def convert(self, value, param, ctx):
++        import re as _re
++
++        if isinstance(value, int) and not isinstance(value, bool):
++            size = value
++        else:
++            text = str(value).strip()
++            m = _re.fullmatch(r"(\d+(?:\.\d+)?)\s*([a-zA-Z]*)", text)
++            unit = m.group(2).lower() if m else None
++            if unit == "k":
++                unit = "kb"
++            if m is None or (unit not in self._DECIMAL and unit not in self._BINARY):
++                self.fail(
++                    _("{value!r} is not a valid byte size.").format(value=value),
++                    param,
++                    ctx,
++                )
++            if unit in self._BINARY:
++                factor = self._BINARY[unit]
++            elif self.binary and unit not in ("", "b"):
++                factor = 1024 ** ["kb", "mb", "gb", "tb"].index(unit) * 1024
++            else:
++                factor = self._DECIMAL[unit]
++            raw = float(m.group(1)) * factor
++            if raw != int(raw):
++                self.fail(
++                    _("{value!r} is not a whole number of bytes.").format(value=value),
++                    param,
++                    ctx,
++                )
++            size = int(raw)
++
++        if self.max is not None and size > self.max:
++            self.fail(
++                _("{size} bytes exceeds the maximum of {max} bytes.").format(
++                    size=size, max=self.max
++                ),
++                param,
++                ctx,
++            )
++        return size
++
++    def __repr__(self):
++        return "ByteSize"
++
++
+ class FileInfoDict(ParamTypeInfoDict):
+     mode: str
+     encoding: str | None

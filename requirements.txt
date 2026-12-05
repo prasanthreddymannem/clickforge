@@ -1,0 +1,2 @@
+# Local factory run (generate / selftest): only pytest is needed
+pytest==8.4.1

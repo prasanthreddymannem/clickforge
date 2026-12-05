@@ -1,0 +1,43 @@
+{
+ "task_id": "click-percent-param-type",
+ "family": "llm:click-percent-param-type",
+ "title": "Add a click.Percent parameter type",
+ "category": "new-param-type",
+ "difficulty": "easy",
+ "instruction": "# Add a `click.Percent` parameter type\n\nAdd a parameter type **`click.Percent`** (importable from `click`, `name = \"percent\"`)\nthat converts a percentage to a float fraction between 0 and 1.\n\n* `75%` -> `0.75`; spaces before `%` are allowed (`12.5 %`).\n* Without `%`, the number is already a fraction (`0.5` -> `0.5`).\n* Unparseable input fails with `'<value>' is not a valid percentage.`\n* Results below 0 or above 1 fail with `'<value>' is outside the range 0% to 100%.`\n* A `float` passed programmatically is returned unchanged (still range-checked).\n",
+ "edits": [
+  {
+   "path": "src/click/types.py",
+   "anchor": "\n\nclass FileInfoDict(ParamTypeInfoDict):",
+   "text": "\n\nclass Percent(ParamType[float]):\n    \"\"\"Parse a percentage such as ``75%``, ``12.5 %`` or a fraction ``0.75`` into a float in [0, 1].\"\"\"\n\n    name = \"percent\"\n\n    def convert(self, value, param, ctx):\n        if isinstance(value, float) and not isinstance(value, bool):\n            frac = value\n        else:\n            text = str(value).strip()\n            try:\n                if text.endswith(\"%\"):\n                    frac = float(text[:-1].strip()) / 100\n                else:\n                    frac = float(text)\n            except ValueError:\n                self.fail(_(\"{value!r} is not a valid percentage.\").format(value=value), param, ctx)\n        if not 0.0 <= frac <= 1.0:\n            self.fail(_(\"{value!r} is outside the range 0% to 100%.\").format(value=value), param, ctx)\n        return frac\n\n    def __repr__(self):\n        return \"Percent\"\n",
+   "mode": "before"
+  },
+  {
+   "path": "src/click/__init__.py",
+   "anchor": "from .types import BOOL as BOOL\n",
+   "text": "from .types import Percent as Percent\n",
+   "mode": "after"
+  }
+ ],
+ "test_module": "test_forge_percent.py",
+ "test_code": "import pytest\n\nimport click\nfrom click.testing import CliRunner\n\n\ndef run(arg):\n    @click.command()\n    @click.option(\"--share\", type=click.Percent())\n    def cli(share):\n        click.echo(repr(share))\n    return CliRunner().invoke(cli, [\"--share\", arg])\n\n\n@pytest.mark.parametrize((\"text\", \"val\"), [(\"75%\", 0.75), (\"12.5 %\", 0.125), (\"0.5\", 0.5), (\"0\", 0.0), (\"100%\", 1.0), (\"1\", 1.0)])\ndef test_percent_ok(text, val):\n    r = run(text)\n    assert r.exit_code == 0, r.output\n    assert float(r.output) == pytest.approx(val)\n\n\n@pytest.mark.parametrize(\"bad\", [\"abc\", \"%\", \"50%%\", \"\"])\ndef test_percent_invalid(bad):\n    r = run(bad)\n    assert r.exit_code == 2 and \"is not a valid percentage.\" in r.output\n\n\n@pytest.mark.parametrize(\"bad\", [\"101%\", \"-1%\", \"1.5\"])\ndef test_percent_out_of_range(bad):\n    r = run(bad)\n    assert r.exit_code == 2 and \"is outside the range 0% to 100%.\" in r.output\n\n\ndef test_percent_name():\n    assert click.Percent.name == \"percent\"\n    assert click.Percent().convert(0.25, None, None) == 0.25\n",
+ "novelty_terms": [
+  "class Percent",
+  "not a valid percentage"
+ ],
+ "mutants": [
+  {
+   "path": "src/click/types.py",
+   "old": "frac = float(text[:-1].strip()) / 100",
+   "new": "frac = float(text[:-1].strip())",
+   "why": "forgets to divide by 100"
+  },
+  {
+   "path": "src/click/types.py",
+   "old": "if not 0.0 <= frac <= 1.0:",
+   "new": "if not 0.0 <= frac < 1.0:",
+   "why": "100% rejected"
+  }
+ ],
+ "touched_api": []
+}

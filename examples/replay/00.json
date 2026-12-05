@@ -1,0 +1,57 @@
+{
+ "task_id": "click-timespan-type",
+ "family": "duration",
+ "title": "Add a click.Duration parameter type",
+ "category": "new-param-type",
+ "difficulty": "medium",
+ "instruction": "# Add a `click.Duration` parameter type\n\nCommand-line tools often take time spans (`--timeout 1h30m`, `--retry-after 250ms`).\nAdd a new parameter type **`click.Duration`** that converts such strings into\n`datetime.timedelta` objects.\n\n## Requirements\n\n1. `click.Duration` must be importable from the top-level `click` package and be\n   usable as `type=click.Duration(...)` on options and arguments. Its `name`\n   attribute is `\"duration\"`, so the default metavar shown in help is `DURATION`.\n2. Accepted input (case-insensitive; spaces anywhere are ignored):\n   * a bare non-negative number such as `90` or `1.5`, meaning seconds;\n   * one or more `<number><unit>` components, where the number may have a\n     decimal part and the unit is one of `d`, `h`, `m`, `s`, `ms`\n     (e.g. `45s`, `1h30m`, `1.5h`, `1d2h3m4s`, `250ms`, `1m30s500ms`).\n   * Each unit may appear **at most once**, and units must be written from the\n     **largest to the smallest** (`30m1h` and `1h1h` are invalid).\n3. Anything else is rejected: an empty string, an unknown unit (`10x`), a unit\n   without a number (`h`), a negative value (`-5s`), a malformed number\n   (`1.5.2s`) or a trailing number without a unit (`1h 30`, which is `1h30`\n   once spaces are removed). The usage error message must be\n   `'<value>' is not a valid duration.` where `<value>` is the original input\n   shown with `repr()`, like other click types do.\n4. If the value is already a `datetime.timedelta`, it is returned unchanged\n   (still subject to bounds).\n5. Optional keyword arguments `min` and `max` (each a `datetime.timedelta` or\n   `None`, both inclusive). Passing any other type raises `TypeError` when the\n   type is constructed. Out-of-range values fail with:\n   * `<value> is shorter than the minimum of <min>.`\n   * `<value> is longer than the maximum of <max>.`\n   where values are formatted with `str()` of the `timedelta` (e.g. `0:00:09`).\n6. Do not change the behaviour of any existing parameter type.\n",
+ "edits": [
+  {
+   "path": "src/click/types.py",
+   "anchor": "\n\nclass FileInfoDict(ParamTypeInfoDict):",
+   "text": "\n\nclass Duration(ParamType[\"datetime.timedelta\"]):\n    \"\"\"Parse a human-friendly time span into a :class:`datetime.timedelta`.\n\n    Accepted forms: one or more ``<number><unit>`` components with units\n    ``d``, ``h``, ``m``, ``s`` and ``ms`` (e.g. ``1h30m``, ``2d``, ``1.5h``,\n    ``250ms``), or a bare number meaning seconds. Each unit may appear at\n    most once and units must be written from largest to smallest.\n\n    :param min: Smallest accepted duration (inclusive).\n    :param max: Largest accepted duration (inclusive).\n    \"\"\"\n\n    name = \"duration\"\n    _UNITS = ((\"d\", 86400.0), (\"h\", 3600.0), (\"m\", 60.0), (\"s\", 1.0), (\"ms\", 0.001))\n\n    def __init__(self, min=None, max=None):\n        import datetime as _dt\n\n        for bound in (min, max):\n            if bound is not None and not isinstance(bound, _dt.timedelta):\n                raise TypeError(\"'min' and 'max' must be datetime.timedelta or None.\")\n        self.min = min\n        self.max = max\n\n    def convert(self, value, param, ctx):\n        import datetime as _dt\n        import re as _re\n\n        if isinstance(value, _dt.timedelta):\n            td = value\n        else:\n            text = str(value).strip().lower().replace(\" \", \"\")\n            seconds = None\n            if _re.fullmatch(r\"\\d+(\\.\\d+)?\", text):\n                seconds = float(text)\n            elif text:\n                pos = 0\n                last = -1\n                total = 0.0\n                for m in _re.finditer(r\"(\\d+(?:\\.\\d+)?)(ms|d|h|m|s)\", text):\n                    if m.start() != pos:\n                        break\n                    order = [u for u, _ in self._UNITS].index(m.group(2))\n                    if order <= last:\n                        break\n                    last = order\n                    total += float(m.group(1)) * self._UNITS[order][1]\n                    pos = m.end()\n                if pos == len(text):\n                    seconds = total\n            if seconds is None:\n                self.fail(\n                    _(\"{value!r} is not a valid duration.\").format(value=value),\n                    param,\n                    ctx,\n                )\n            td = _dt.timedelta(seconds=seconds)\n\n        if self.min is not None and td < self.min:\n            self.fail(\n                _(\"{value} is shorter than the minimum of {min}.\").format(\n                    value=td, min=self.min\n                ),\n                param,\n                ctx,\n            )\n        if self.max is not None and td > self.max:\n            self.fail(\n                _(\"{value} is longer than the maximum of {max}.\").format(\n                    value=td, max=self.max\n                ),\n                param,\n                ctx,\n            )\n        return td\n\n    def __repr__(self):\n        return \"Duration\"\n",
+   "mode": "before"
+  },
+  {
+   "path": "src/click/__init__.py",
+   "anchor": "from .types import DateTime as DateTime\n",
+   "text": "from .types import Duration as Duration\n",
+   "mode": "after"
+  }
+ ],
+ "test_module": "test_forge_duration.py",
+ "test_code": "import datetime as dt\n\nimport pytest\n\nimport click\nfrom click.testing import CliRunner\n\n\ndef _cli(**kw):\n    @click.command()\n    @click.option(\"--wait\", type=click.Duration(**kw))\n    def cli(wait):\n        click.echo(repr(wait.total_seconds()) if wait is not None else \"none\")\n\n    return cli\n\n\n@pytest.mark.parametrize(\n    (\"text\", \"seconds\"),\n    [\n        (\"90\", 90.0),\n        (\"1.5\", 1.5),\n        (\"45s\", 45.0),\n        (\"2m\", 120.0),\n        (\"1h30m\", 5400.0),\n        (\"1.5h\", 5400.0),\n        (\"2d\", 172800.0),\n        (\"1d2h3m4s\", 93784.0),\n        (\"250ms\", 0.25),\n        (\"1m30s500ms\", 90.5),\n        (\" 1H 30M \", 5400.0),\n    ],\n)\ndef test_duration_parses(text, seconds):\n    result = CliRunner().invoke(_cli(), [\"--wait\", text])\n    assert result.exit_code == 0, result.output\n    assert float(result.output.strip()) == pytest.approx(seconds)\n\n\ndef test_duration_returns_timedelta():\n    assert click.Duration().convert(\"1h\", None, None) == dt.timedelta(hours=1)\n    td = dt.timedelta(minutes=5)\n    assert click.Duration().convert(td, None, None) == td\n\n\n@pytest.mark.parametrize(\"bad\", [\"\", \"abc\", \"10x\", \"1h1h\", \"30m1h\", \"h\", \"1.5.2s\", \"-5s\", \"1h 30\"])\ndef test_duration_rejects(bad):\n    result = CliRunner().invoke(_cli(), [\"--wait\", bad])\n    assert result.exit_code == 2\n    assert \"is not a valid duration.\" in result.output\n\n\ndef test_duration_bounds():\n    cli = _cli(min=dt.timedelta(seconds=10), max=dt.timedelta(hours=1))\n    ok = CliRunner().invoke(cli, [\"--wait\", \"10s\"])\n    assert ok.exit_code == 0 and float(ok.output) == 10.0\n    edge = CliRunner().invoke(cli, [\"--wait\", \"1h\"])\n    assert edge.exit_code == 0\n    short = CliRunner().invoke(cli, [\"--wait\", \"9s\"])\n    assert short.exit_code == 2\n    assert \"0:00:09 is shorter than the minimum of 0:00:10.\" in short.output\n    long = CliRunner().invoke(cli, [\"--wait\", \"61m\"])\n    assert long.exit_code == 2\n    assert \"1:01:00 is longer than the maximum of 1:00:00.\" in long.output\n\n\ndef test_duration_bound_type_checked():\n    with pytest.raises(TypeError):\n        click.Duration(min=5)\n\n\ndef test_duration_metavar_and_name():\n    assert click.Duration.name == \"duration\"\n    result = CliRunner().invoke(_cli(), [\"--help\"])\n    assert \"--wait DURATION\" in result.output\n",
+ "novelty_terms": [
+  "class Duration",
+  "is not a valid duration"
+ ],
+ "mutants": [
+  {
+   "path": "src/click/types.py",
+   "old": "if order <= last:",
+   "new": "if order < last:",
+   "why": "allows repeated units"
+  },
+  {
+   "path": "src/click/types.py",
+   "old": "(\"ms\", 0.001)",
+   "new": "(\"ms\", 0.01)",
+   "why": "wrong millisecond factor"
+  },
+  {
+   "path": "src/click/types.py",
+   "old": "if self.min is not None and td < self.min:",
+   "new": "if self.min is not None and td <= self.min:",
+   "why": "min bound not inclusive"
+  },
+  {
+   "path": "src/click/types.py",
+   "old": "text = str(value).strip().lower().replace(\" \", \"\")",
+   "new": "text = str(value).strip().replace(\" \", \"\")",
+   "why": "case-sensitive units"
+  }
+ ],
+ "touched_api": [
+  "click.Duration"
+ ]
+}
