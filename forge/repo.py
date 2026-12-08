@@ -76,6 +76,17 @@ def repo_env(repo: Path) -> dict:
     return env
 
 
+def _pytest_environment_args() -> List[str]:
+    """Skip pager integration tests only on hosts without the external less binary.
+
+    Click's echo_via_pager tests explicitly exercise the `less` executable. Hosted
+    containers may not provide OS package installation (for example, Render's
+    read-only build environment), so those environment-dependent tests cannot run
+    there. All other upstream tests remain in the baseline and regression gates.
+    """
+    return [] if shutil.which("less") else ["-k", "not test_echo_via_pager"]
+
+
 def pytest_junit(repo: Path, python: str, targets: List[str], extra: List[str] | None = None) -> Dict[str, str]:
     """Run pytest and return {nodeid: outcome} parsed from JUnit XML.
 
@@ -84,7 +95,7 @@ def pytest_junit(repo: Path, python: str, targets: List[str], extra: List[str] |
     with tempfile.TemporaryDirectory() as td:
         xml = Path(td) / "junit.xml"
         cmd = [python, "-m", "pytest", "-p", "no:cacheprovider", "-q", "-o", "junit_family=xunit2",
-               f"--junitxml={xml}", *(extra or []), *targets]
+               f"--junitxml={xml}", *_pytest_environment_args(), *(extra or []), *targets]
         p = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", env=repo_env(repo))
         if not xml.exists():
             return {"__session__": "failed"}
@@ -122,6 +133,6 @@ def nodeid_to_key(nodeid: str) -> str:
 
 
 def collect(repo: Path, python: str, targets: List[str]) -> List[str]:
-    p = sh([python, "-m", "pytest", "-p", "no:cacheprovider", "--collect-only", "-q", *targets], cwd=repo,
-           check=False, env=repo_env(repo))
+    p = sh([python, "-m", "pytest", "-p", "no:cacheprovider", "--collect-only", "-q",
+            *_pytest_environment_args(), *targets], cwd=repo, check=False, env=repo_env(repo))
     return [ln.strip() for ln in p.stdout.splitlines() if "::" in ln and not ln.startswith(" ")]
