@@ -45,8 +45,38 @@ function paint(s){
  if(state==="failed")$("message").textContent="Generation failed. Read the execution log above; exit code is shown in Run status.";
  if(state==="succeeded")$("message").textContent="Generation completed successfully. Open the report to inspect accepted tasks.";
 }
-async function refresh(){try{paint(await api("/api/status"))}catch(e){$("message").textContent="Status request failed: "+e.message}}
-async function init(){try{const h=await api("/api/health");$("message").textContent=h.click_repo_configured?"Backend connected · Click "+h.click_ref+" checkout configured.":"Backend connected, but Click checkout is missing.";await refresh();setInterval(refresh,1000)}catch(e){$("message").textContent="Backend unavailable: "+e.message;$("state").textContent="OFFLINE"}}
-$("run").addEventListener("click",async()=>{try{const result=await api("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirm:true})});$("message").textContent="Generation accepted by backend ("+result.status+"). Waiting for worker…";await refresh()}catch(e){$("message").textContent="Could not start generation: "+e.message}});
+let pollTimer=null;
+let statusRequestInFlight=false;
+function syncPolling(state){
+ const active=state==="running"||state==="queued";
+ if(active&&!pollTimer)pollTimer=setInterval(refresh,1000);
+ if(!active&&pollTimer){clearInterval(pollTimer);pollTimer=null}
+}
+async function refresh(){
+ if(statusRequestInFlight)return;
+ statusRequestInFlight=true;
+ try{
+  const s=await api("/api/status");
+  paint(s);
+  syncPolling(String(s.status||"").toLowerCase());
+ }catch(e){$("message").textContent="Status request failed: "+e.message}
+ finally{statusRequestInFlight=false}
+}
+async function init(){
+ try{
+  const h=await api("/api/health");
+  $("message").textContent=h.click_repo_configured?"Backend connected · Click "+h.click_ref+" checkout configured.":"Backend connected, but Click checkout is missing.";
+  await refresh();
+ }catch(e){$("message").textContent="Backend unavailable: "+e.message;$("state").textContent="OFFLINE"}
+}
+$("run").addEventListener("click",async()=>{
+ $("run").disabled=true;
+ try{
+  const result=await api("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirm:true})});
+  $("message").textContent="Generation accepted by backend ("+result.status+"). Waiting for worker…";
+  await refresh();
+  if(!pollTimer)pollTimer=setInterval(refresh,1000);
+ }catch(e){$("message").textContent="Could not start generation: "+e.message;$("run").disabled=false}
+});
 init();
 </script></body></html>
