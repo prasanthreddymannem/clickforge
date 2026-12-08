@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClickForge · Coding Task Factory</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2e;--line:#263653;--muted:#9aabc7;--text:#edf3ff;--blue:#72a7ff;--green:#53d6a0;--red:#ff7e87}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#182b50 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,Arial,sans-serif}
+main{max-width:1050px;margin:48px auto;padding:0 22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-size:14px;letter-spacing:.18em;color:var(--blue);font-weight:800}.pill{border:1px solid var(--line);border-radius:30px;padding:6px 12px;color:var(--muted);font-size:12px}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.05;letter-spacing:-.05em;margin:35px 0 14px}h1 span{color:var(--blue)}.lead{max-width:680px;color:var(--muted);font-size:17px}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:32px}.panel{background:linear-gradient(145deg,#151f36,#10182a);border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:0 18px 50px #0003}.panel h2{margin:0 0 8px;font-size:19px}.muted{color:var(--muted)}button{background:var(--blue);color:#081225;border:0;border-radius:10px;padding:12px 18px;font-weight:800;cursor:pointer;margin-top:16px}button:disabled{opacity:.5;cursor:wait}.status{display:inline-flex;align-items:center;gap:8px;font-weight:700}.dot{width:9px;height:9px;border-radius:50%;background:#8795ad}.dot.good{background:var(--green)}.dot.bad{background:var(--red)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1b;border:1px solid var(--line);border-radius:12px;padding:15px;min-height:150px;max-height:360px;overflow:auto;color:#c9d8f4;font:12px/1.55 ui-monospace,monospace}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{background:#0b1324;border:1px solid var(--line);border-radius:12px;padding:13px}.stat b{display:block;font-size:22px}.stat small{color:var(--muted)}a{color:var(--blue)}.foot{margin:28px 0;color:var(--muted);font-size:12px}@media(max-width:720px){.grid{grid-template-columns:1fr}main{margin:28px auto}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">CLICKFORGE / TASK FACTORY</div><div class="pill">PHASE 1 · LIVE ENGINE CONNECTION</div></div>
+<h1>Turn source code into<br><span>validated coding tasks.</span></h1>
+<p class="lead">ClickForge creates feature-development tasks for evaluating AI coding agents. Every candidate passes deterministic validation gates before it is accepted.</p>
+<div class="grid">
+<section class="panel">
+<h2>Generate a task batch</h2>
+<p class="muted">Run the six existing ClickForge blueprints against the configured pallets/click 8.5.1 checkout. The factory runs on the server; this is not a simulated result.</p>
+<div class="stats"><div class="stat"><b>6</b><small>Blueprints</small></div><div class="stat"><b>7</b><small>Validation gates</small></div><div class="stat"><b>1.0</b><small>Expected oracle reward</small></div></div>
+<button id="run">Run ClickForge generation</button>
+<p id="message" class="muted">Checking backend connection…</p>
+</section>
+<section class="panel">
+<h2>Run status</h2>
+<div class="status"><span id="dot" class="dot"></span><span id="state">Connecting</span></div>
+<p class="muted" id="timing">Waiting for backend status.</p>
+<a id="report" href="/api/report" hidden>Open latest generation report</a>
+</section>
+</div>
+<section class="panel" style="margin-top:18px">
+<h2>Execution log</h2><p class="muted">Live output from the existing Python factory.</p><pre id="log">No generation started yet.</pre>
+</section>
+<p class="foot">ClickForge · Innodata AI Hackathon 2026 · Python + FastAPI · <a href="https://github.com/prasanthreddymannem/clickforge">Source repository</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let timer=null;
+async function api(url,options){const r=await fetch(url,options);const d=await r.json();if(!r.ok)throw Error(d.detail||"Request failed");return d}
+function paint(s){$("state").textContent=s.status;$("dot").className="dot "+(s.status==="succeeded"?"good":s.status==="failed"?"bad":"");$("log").textContent=s.log||"No generation started yet.";$("timing").textContent=s.started_at?"Started "+new Date(s.started_at*1000).toLocaleTimeString():"Waiting for a run."; $("report").hidden=s.status!=="succeeded";$("run").disabled=s.status==="running"||s.status==="queued"}
+async function refresh(){try{const s=await api("/api/status");paint(s)}catch(e){$("message").textContent=e.message}}
+async function init(){try{const h=await api("/api/health");$("message").textContent=h.click_repo_configured?"Backend connected · target repository is configured.":"Backend connected, but target checkout is not configured on this host.";await refresh();timer=setInterval(refresh,1500)}catch(e){$("message").textContent="Backend unavailable: "+e.message;$("state").textContent="Offline"}}
+$("run").addEventListener("click",async()=>{try{await api("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({confirm:true})});$("message").textContent="Generation started. Keep this page open to watch the live log.";await refresh()}catch(e){$("message").textContent=e.message}});
+init();
+</script></body></html>
