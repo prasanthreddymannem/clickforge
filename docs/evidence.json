@@ -1,0 +1,666 @@
+{
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "base_tag": "8.5.1",
+ "generated_at": "2026-12-08 15:57:30",
+ "tasks": [
+  {
+   "task_id": "click-duration-param-type",
+   "family": "duration",
+   "category": "new-param-type",
+   "difficulty": "medium",
+   "gates": {
+    "anchors": {
+     "ok": true,
+     "edits": 2
+    },
+    "novelty": {
+     "ok": true,
+     "checked_refs": [
+      "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "origin/HEAD"
+     ],
+     "terms": [
+      "class Duration",
+      "is not a valid duration"
+     ],
+     "hits": {}
+    },
+    "leak": {
+     "ok": true,
+     "leaked_lines": [],
+     "solution_lines_checked": 25
+    },
+    "oracle": {
+     "ok": true,
+     "reward": 1.0,
+     "not_passing": []
+    },
+    "flaky": {
+     "ok": true,
+     "runs": 3
+    },
+    "mutation": {
+     "ok": true,
+     "killed": 12,
+     "total": 12,
+     "score": 1.0,
+     "results": [
+      {
+       "why": "allows repeated units",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "wrong millisecond factor",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "min bound not inclusive",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "case-sensitive units",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "auto: > -> >= in `if self.max is not None and td > self.max:`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: and -> or in `if self.max is not None and td > self.max:`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: drop .lower() in `text = str(value).strip().lower().replace(\" \", \"\")`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: < -> <= in `if self.min is not None and td < self.min:`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: <= -> < in `if order <= last:`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: == -> != in `if pos == len(text):`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: != -> == in `if m.start() != pos:`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: and -> or in `if bound is not None and not isinstance(bound, _dt.timedelta`",
+       "status": "killed",
+       "origin": "auto"
+      }
+     ]
+    },
+    "nop": {
+     "ok": true,
+     "reward": 0.0,
+     "feature_tests_passing_on_base": [],
+     "regressions_on_base": []
+    }
+   },
+   "accepted": true,
+   "patch_stats": {
+    "added": 81,
+    "removed": 0,
+    "files": 2
+   },
+   "counts": {
+    "fail_to_pass": 24,
+    "pass_to_pass": 2434
+   },
+   "package": "tasks/click-duration-param-type",
+   "seconds": 27.8
+  },
+  {
+   "task_id": "click-bytesize-param-type",
+   "family": "bytesize",
+   "category": "new-param-type",
+   "difficulty": "medium",
+   "gates": {
+    "anchors": {
+     "ok": true,
+     "edits": 2
+    },
+    "novelty": {
+     "ok": true,
+     "checked_refs": [
+      "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "origin/HEAD"
+     ],
+     "terms": [
+      "class ByteSize",
+      "not a valid byte size"
+     ],
+     "hits": {}
+    },
+    "leak": {
+     "ok": true,
+     "leaked_lines": [],
+     "solution_lines_checked": 24
+    },
+    "oracle": {
+     "ok": true,
+     "reward": 1.0,
+     "not_passing": []
+    },
+    "flaky": {
+     "ok": true,
+     "runs": 3
+    },
+    "mutation": {
+     "ok": true,
+     "killed": 12,
+     "total": 12,
+     "score": 1.0,
+     "results": [
+      {
+       "why": "MiB treated as decimal",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "binary flag ignored",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "fractional bytes silently truncated",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "max not inclusive",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "auto: > -> >= in `if self.max is not None and size > self.max:`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: and -> or in `if self.max is not None and size > self.max:`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: drop .lower() in `unit = m.group(2).lower() if m else None`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: and -> or in `elif self.binary and unit not in (\"\", \"b\"):`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: and -> or in `if m is None or (unit not in self._DECIMAL and unit not in s`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: or -> and in `if m is None or (unit not in self._DECIMAL and unit not in s`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: == -> != in `if unit == \"k\":`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: and -> or in `if isinstance(value, int) and not isinstance(value, bool):`",
+       "status": "killed",
+       "origin": "auto"
+      }
+     ]
+    },
+    "nop": {
+     "ok": true,
+     "reward": 0.0,
+     "feature_tests_passing_on_base": [],
+     "regressions_on_base": []
+    }
+   },
+   "accepted": true,
+   "patch_stats": {
+    "added": 64,
+    "removed": 0,
+    "files": 2
+   },
+   "counts": {
+    "fail_to_pass": 30,
+    "pass_to_pass": 2434
+   },
+   "package": "tasks/click-bytesize-param-type",
+   "seconds": 27.9
+  },
+  {
+   "task_id": "click-option-exclusive-with",
+   "family": "exclusive",
+   "category": "param-interaction",
+   "difficulty": "hard",
+   "gates": {
+    "anchors": {
+     "ok": true,
+     "edits": 3
+    },
+    "novelty": {
+     "ok": true,
+     "checked_refs": [
+      "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "origin/HEAD"
+     ],
+     "terms": [
+      "exclusive_with",
+      "cannot be used together with"
+     ],
+     "hits": {}
+    },
+    "leak": {
+     "ok": true,
+     "leaked_lines": [],
+     "solution_lines_checked": 20
+    },
+    "oracle": {
+     "ok": true,
+     "reward": 1.0,
+     "not_passing": []
+    },
+    "flaky": {
+     "ok": true,
+     "runs": 3
+    },
+    "mutation": {
+     "ok": true,
+     "killed": 5,
+     "total": 5,
+     "score": 1.0,
+     "results": [
+      {
+       "why": "defaults counted as explicit",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "wrong order in message",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "check never runs",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "unknown names silently ignored",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "auto: and -> or in `and ctx.get_parameter_source(other_name) in explicit`",
+       "status": "killed",
+       "origin": "auto"
+      }
+     ]
+    },
+    "nop": {
+     "ok": true,
+     "reward": 0.0,
+     "feature_tests_passing_on_base": [],
+     "regressions_on_base": []
+    }
+   },
+   "accepted": true,
+   "patch_stats": {
+    "added": 39,
+    "removed": 0,
+    "files": 1
+   },
+   "counts": {
+    "fail_to_pass": 10,
+    "pass_to_pass": 2434
+   },
+   "package": "tasks/click-option-exclusive-with",
+   "seconds": 24.8
+  },
+  {
+   "task_id": "click-group-command-aliases",
+   "family": "aliases",
+   "category": "command-dispatch",
+   "difficulty": "hard",
+   "gates": {
+    "anchors": {
+     "ok": true,
+     "edits": 4
+    },
+    "novelty": {
+     "ok": true,
+     "checked_refs": [
+      "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "origin/HEAD"
+     ],
+     "terms": [
+      "aliases",
+      "conflicts with an existing alias"
+     ],
+     "hits": {}
+    },
+    "leak": {
+     "ok": true,
+     "leaked_lines": [],
+     "solution_lines_checked": 16
+    },
+    "oracle": {
+     "ok": true,
+     "reward": 1.0,
+     "not_passing": []
+    },
+    "flaky": {
+     "ok": true,
+     "runs": 3
+    },
+    "mutation": {
+     "ok": true,
+     "killed": 7,
+     "total": 7,
+     "score": 1.0,
+     "results": [
+      {
+       "why": "aliases not resolved",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "help formatting wrong",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "alias/command collision not detected",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "alias order not preserved",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "auto: or -> and in `self.aliases: tuple[str, ...] = tuple(aliases or ())`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: return None in `return candidate`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: == -> != in `if alias == name:`",
+       "status": "killed",
+       "origin": "auto"
+      }
+     ]
+    },
+    "nop": {
+     "ok": true,
+     "reward": 0.0,
+     "feature_tests_passing_on_base": [],
+     "regressions_on_base": []
+    }
+   },
+   "accepted": true,
+   "patch_stats": {
+    "added": 27,
+    "removed": 1,
+    "files": 1
+   },
+   "counts": {
+    "fail_to_pass": 10,
+    "pass_to_pass": 2434
+   },
+   "package": "tasks/click-group-command-aliases",
+   "seconds": 26.0
+  },
+  {
+   "task_id": "click-path-allowed-extensions",
+   "family": "path_ext",
+   "category": "validation-rule",
+   "difficulty": "easy",
+   "gates": {
+    "anchors": {
+     "ok": true,
+     "edits": 2
+    },
+    "novelty": {
+     "ok": true,
+     "checked_refs": [
+      "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "origin/HEAD"
+     ],
+     "terms": [
+      "must have one of the extensions",
+      "self.extensions"
+     ],
+     "hits": {}
+    },
+    "leak": {
+     "ok": true,
+     "leaked_lines": [],
+     "solution_lines_checked": 16
+    },
+    "oracle": {
+     "ok": true,
+     "reward": 1.0,
+     "not_passing": []
+    },
+    "flaky": {
+     "ok": true,
+     "runs": 3
+    },
+    "mutation": {
+     "ok": true,
+     "killed": 11,
+     "total": 11,
+     "score": 1.0,
+     "results": [
+      {
+       "why": "bare '.csv' accepted",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "case-sensitive match",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "directories rejected",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "extensions not lower-cased",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "auto: drop 'not' in `if not is_dir_value and not any(`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: drop .lower() in `fname = os.fsdecode(os.path.basename(os.fspath(value))).lowe`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: drop .lower() in `ext = ext.lower()`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: drop 'not' in `if not ext:`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: > -> >= in `fname.endswith(ext) and len(fname) > len(ext) for ext in sel`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: and -> or in `if not is_dir_value and not any(`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: and -> or in `fname.endswith(ext) and len(fname) > len(ext) for ext in sel`",
+       "status": "killed",
+       "origin": "auto"
+      }
+     ]
+    },
+    "nop": {
+     "ok": true,
+     "reward": 0.0,
+     "feature_tests_passing_on_base": [],
+     "regressions_on_base": []
+    }
+   },
+   "accepted": true,
+   "patch_stats": {
+    "added": 28,
+    "removed": 0,
+    "files": 1
+   },
+   "counts": {
+    "fail_to_pass": 17,
+    "pass_to_pass": 2434
+   },
+   "package": "tasks/click-path-allowed-extensions",
+   "seconds": 27.1
+  },
+  {
+   "task_id": "click-help-examples-section",
+   "family": "examples",
+   "category": "help-formatting",
+   "difficulty": "medium",
+   "gates": {
+    "anchors": {
+     "ok": true,
+     "edits": 3
+    },
+    "novelty": {
+     "ok": true,
+     "checked_refs": [
+      "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "origin/HEAD"
+     ],
+     "terms": [
+      "format_examples",
+      "self.examples"
+     ],
+     "hits": {}
+    },
+    "leak": {
+     "ok": true,
+     "leaked_lines": [],
+     "solution_lines_checked": 15
+    },
+    "oracle": {
+     "ok": true,
+     "reward": 1.0,
+     "not_passing": []
+    },
+    "flaky": {
+     "ok": true,
+     "runs": 3
+    },
+    "mutation": {
+     "ok": true,
+     "killed": 8,
+     "total": 8,
+     "score": 1.0,
+     "results": [
+      {
+       "why": "description printed after the command",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "subcommand path lost",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "no blank line between examples",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "section in wrong place",
+       "status": "killed",
+       "origin": "manual"
+      },
+      {
+       "why": "auto: and -> or in `elif isinstance(example, tuple) and len(example) == 2:`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: or -> and in `for example in examples or ():`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: == -> != in `elif isinstance(example, tuple) and len(example) == 2:`",
+       "status": "killed",
+       "origin": "auto"
+      },
+      {
+       "why": "auto: drop 'not' in `if not self.examples:`",
+       "status": "killed",
+       "origin": "auto"
+      }
+     ]
+    },
+    "nop": {
+     "ok": true,
+     "reward": 0.0,
+     "feature_tests_passing_on_base": [],
+     "regressions_on_base": []
+    }
+   },
+   "accepted": true,
+   "patch_stats": {
+    "added": 28,
+    "removed": 0,
+    "files": 1
+   },
+   "counts": {
+    "fail_to_pass": 7,
+    "pass_to_pass": 2434
+   },
+   "package": "tasks/click-help-examples-section",
+   "seconds": 25.5
+  }
+ ]
+}

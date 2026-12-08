@@ -1,0 +1,62 @@
+{
+ "click-bytesize-param-type": {
+  "nop": {
+   "reward": 0.0,
+   "log_tail": "0\nfeature tests passing: 0/30\n"
+  },
+  "oracle": {
+   "reward": 1.0,
+   "log_tail": "1\nfeature tests passing: 30/30\n"
+  }
+ },
+ "click-duration-param-type": {
+  "nop": {
+   "reward": 0.0,
+   "log_tail": "0\nfeature tests passing: 0/24\n"
+  },
+  "oracle": {
+   "reward": 1.0,
+   "log_tail": "1\nfeature tests passing: 24/24\n"
+  }
+ },
+ "click-group-command-aliases": {
+  "nop": {
+   "reward": 0.0,
+   "log_tail": "0\nfeature tests passing: 0/10\n"
+  },
+  "oracle": {
+   "reward": 1.0,
+   "log_tail": "1\nfeature tests passing: 10/10\n"
+  }
+ },
+ "click-help-examples-section": {
+  "nop": {
+   "reward": 0.0,
+   "log_tail": "0\nfeature tests passing: 0/7\n"
+  },
+  "oracle": {
+   "reward": 1.0,
+   "log_tail": "1\nfeature tests passing: 7/7\n"
+  }
+ },
+ "click-option-exclusive-with": {
+  "nop": {
+   "reward": 0.0,
+   "log_tail": "0\nfeature tests passing: 0/10\n"
+  },
+  "oracle": {
+   "reward": 1.0,
+   "log_tail": "1\nfeature tests passing: 10/10\n"
+  }
+ },
+ "click-path-allowed-extensions": {
+  "nop": {
+   "reward": 0.0,
+   "log_tail": "0\nfeature tests passing: 0/17\n"
+  },
+  "oracle": {
+   "reward": 1.0,
+   "log_tail": "1\nfeature tests passing: 17/17\n"
+  }
+ }
+}

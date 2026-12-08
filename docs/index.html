@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClickForge | Innodata AI Hackathon 2026</title>
+<style>
+body { font-family: Arial, sans-serif; max-width: 900px;
+margin: 45px auto; padding: 0 22px; line-height: 1.7;
+color: #202124; }
+h1 { color: #174ea6; }
+h2 { margin-top: 35px; }
+.card { background: #f5f7fa; padding: 20px;
+border-radius: 12px; margin: 18px 0; }
+a { color: #1967d2; }
+code { background: #eee; padding: 3px 6px; }
+</style>
+</head>
+<body>
+<h1>ClickForge</h1>
+<h2>Self-Validating Coding Task Factory</h2>
+
+<p><b>Innodata AI Hackathon 2026 | Track 1</b></p>
+
+<p>ClickForge is a Python-based coding task factory that transforms
+a clean source-code repository into realistic feature-development
+tasks for evaluating AI coding agents.</p>
+
+<div class="card">
+<h2>Validation results</h2>
+<h3>6 of 6 tasks validated successfully</h3>
+<p>Harbor 0.25 validation completed successfully.</p>
+<p>All six tasks achieved the expected NOP reward of 0.0
+and Oracle reward of 1.0.</p>
+</div>
+
+<h2>Generated task packages</h2>
+<ul>
+<li>Click Bytesize Param Type</li>
+<li>Click Duration Param Type</li>
+<li>Click Group Command Aliases</li>
+<li>Click Help Examples Section</li>
+<li>Click Option Exclusive With</li>
+<li>Click Path Allowed Extensions</li>
+</ul>
+
+<h2>Project resources</h2>
+<ul>
+<li><a href="https://github.com/prasanthreddymannem/clickforge">
+GitHub source repository</a></li>
+<li><a href="REPORT.md">Validation report</a></li>
+<li><a href="evidence.json">Validation evidence</a></li>
+<li><a href="harbor_results.json">Harbor results JSON</a></li>
+<li><a href="selftest_results.json">Self-test results</a></li>
+<li><a href="artifacts/clickforge-tasks.zip">
+Download generated task packages</a></li>
+</ul>
+
+<h2>Technology</h2>
+<p>Python 3.12, pytest, Docker, Harbor 0.25,
+Git and AI-assisted feature proposal generation.</p>
+
+<h2>Run the prototype</h2>
+<pre>
+git clone https://github.com/prasanthreddymannem/clickforge.git
+cd clickforge
+pip install -r requirements.txt
+python -m forge --help
+</pre>
+
+<p>ClickForge is a command-line prototype. The repository
+contains the executable implementation and task-generation pipeline.</p>
+</body>
+</html>
