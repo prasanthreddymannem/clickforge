@@ -25,7 +25,7 @@ REF = os.getenv("CLICKFORGE_CLICK_REF", "8.5.1")
 PYTHON = sys.executable
 STATIC = Path(__file__).parent / "static"
 
-app = FastAPI(title="ClickForge", version="0.1.0",
+app = FastAPI(title="ClickForge", version="0.1.1",
               description="Browser interface for the ClickForge coding-task factory")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
@@ -42,10 +42,10 @@ class GenerateRequest(BaseModel):
 
 
 def _run_generation() -> None:
-    global _state
     run_dir = OUTPUT_ROOT / time.strftime("run-%Y%m%d-%H%M%S")
     run_dir.mkdir(parents=True, exist_ok=True)
-    command = [PYTHON, "-m", "forge", "generate", "--repo", str(CLICK_REPO),
+    # -u disables Python stdout buffering so the browser receives live log lines.
+    command = [PYTHON, "-u", "-m", "forge", "generate", "--repo", str(CLICK_REPO),
                "--ref", REF, "--out", str(run_dir)]
     with _lock:
         _state.update(status="running", started_at=time.time(), finished_at=None,
@@ -89,11 +89,8 @@ def generate(request: GenerateRequest):
     if not CLICK_REPO.is_dir() or not (CLICK_REPO / ".git").exists():
         raise HTTPException(status_code=503,
                             detail=f"Target checkout not found at {CLICK_REPO}. Clone pallets/click and configure CLICKFORGE_CLICK_REPO.")
-    if not _lock.acquire(blocking=False):
-        raise HTTPException(status_code=409, detail="A generation run is already active.")
-    _lock.release()
     with _lock:
-        if _state["status"] == "running":
+        if _state["status"] in {"queued", "running"}:
             raise HTTPException(status_code=409, detail="A generation run is already active.")
         _state.update(status="queued", log="", return_code=None)
     thread = threading.Thread(target=_run_generation, daemon=True)
